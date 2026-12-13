@@ -1,0 +1,6 @@
+{{- /* Catppuccin skins for k9s, next to its config under K9S_CONFIG_DIR (env.nu). */ -}}
+{{- range list "latte" "frappe" "macchiato" "mocha" }}
+[".config/k9s/skins/catppuccin-{{ . }}.yaml"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/catppuccin/k9s/fdbec82284744a1fc2eb3e2d24cb92ef87ffb8b4/dist/catppuccin-{{ . }}.yaml"
+{{- end }}

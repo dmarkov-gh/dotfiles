@@ -1,0 +1,45 @@
+# No keys on disk (1Password's agent serves them), hence no IdentityFile/AddKeysToAgent/UseKeychain.
+# ssh_config takes the FIRST value per option: Host blocks must precede the catch-all `Host *`.
+
+# OrbStack manages this file itself and requires it above any Host block.
+Include ~/.orbstack/ssh/config
+{{- if and (index . "gitlabHost") (index . "gitlabSshPort") }}
+
+# Without it, clones and private `go install`s fail with "Connection refused" on port 22.
+Host {{ .gitlabHost }}
+	Port {{ .gitlabSshPort }}
+{{- end }}
+{{- if index . "sshHosts" }}
+
+# Work hosts come from chezmoi data so internal topology stays out of git.
+# Add a host in ~/.config/chezmoi/chezmoi.toml, not here.
+{{- $defaultUser := index . "sshUser" }}
+{{- range (index . "sshHosts") }}
+
+Host {{ .host }}
+{{- if index . "hostname" }}
+	Hostname {{ .hostname }}
+{{- end }}
+{{- $u := or (index . "user") $defaultUser }}
+{{- if $u }}
+	User {{ $u }}
+{{- end }}
+{{- if index . "proxyJump" }}
+	ProxyJump {{ .proxyJump }}
+{{- end }}
+{{- range (index . "options" | default list) }}
+	{{ . }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- range (index . "gitAccounts" | default list) }}
+{{- if and (index . "sshPort") (index . "host") }}
+
+Host {{ .host }}
+	Port {{ .sshPort }}
+{{- end }}
+{{- end }}
+
+Host *
+	IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"

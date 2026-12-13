@@ -1,0 +1,6 @@
+#!/bin/sh
+# Prints which subscription this Claude Code runs under, as picked by the claude wrapper in agent-cua.nu.
+case ${CLAUDE_CONFIG_DIR:-} in
+  */.claude-work) echo work ;;
+  *) echo personal ;;
+esac

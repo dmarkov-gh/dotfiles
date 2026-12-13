@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/manaflow-ai/cmux/main/web/data/cmux.schema.json",
+  "schemaVersion": 1,
+  "app": {
+    "sendAnonymousTelemetry": false,
+    "reorderOnNotification": false
+  },
+  "computerUse": {
+    "enabled": true,
+    "showInMenuBar": true
+  },
+  "sidebar": {
+    "hideAllDetails": false,
+    "wrapWorkspaceTitles": true,
+    "notificationMessageLineLimit": 2,
+    "showPorts": false,
+    "showBranchDirectory": false,
+    "showPullRequests": false,
+    "showLog": false,
+    "showSSH": false,
+    "showCustomMetadata": false,
+    "rightMaxWidth": 430
+  },
+  "automation": {
+    "piIntegration": false,
+    "ampIntegration": false,
+    "cursorIntegration": false,
+    "geminiIntegration": false,
+    "kiroIntegration": false
+  },
+  "agentMessages": {
+    "enabled": true
+  },
+  "browser": {
+    "showSearchSuggestions": false,
+    "showImportHintOnBlankTabs": false,
+    "insecureHttpHostsAllowedInEmbeddedBrowser": [
+      "localhost",
+      "*.localhost",
+      "127.0.0.1",
+      "::1",
+      "0.0.0.0",
+      "*.localtest.me",
+      "*.orb.local"
+    ]
+  },
+  "ui": {
+    "surfaceTabBar": {
+      "buttons": []
+    }
+  },
+  "sidebarAppearance": {
+    "matchTerminalBackground": true,
+    "tintOpacity": 0.18
+  }
+}

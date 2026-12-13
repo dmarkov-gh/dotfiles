@@ -1,0 +1,35 @@
+{
+  "title": "Layout switch",
+  "rules": [
+    {
+      "description": "Tapped right shift cycles layouts; held shift is unchanged",
+      "manipulators": [
+        {
+          "type": "basic",
+          "from": {
+            "key_code": "right_shift",
+            "modifiers": {
+              "optional": [
+                "caps_lock"
+              ]
+            }
+          },
+          "to": [
+            {
+              "key_code": "right_shift",
+              "lazy": true
+            }
+          ],
+          "to_if_alone": [
+            {
+              "key_code": "f19"
+            }
+          ],
+          "parameters": {
+            "basic.to_if_alone_timeout_milliseconds": 200
+          }
+        }
+      ]
+    }
+  ]
+}

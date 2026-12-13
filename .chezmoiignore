@@ -1,0 +1,24 @@
+LICENSE
+README.md
+CLAUDE.md
+Brewfile
+Brewfile.lock.json
+Makefile
+docs
+scripts
+
+# Sources for the root-owned files installed by the sudo run_onchange scripts.
+etc
+
+# Zed runtime state — large, private and per-machine.
+.config/zed/conversations
+.config/zed/prompts
+.config/zed/themes
+.config/zed/db
+
+# gh auth state (tokens) — never sync; run `gh auth login` per machine.
+.config/gh/hosts.yml
+
+# Karabiner rewrites these on every GUI change; only assets/ is managed.
+.config/karabiner/karabiner.json
+.config/karabiner/automatic_backups

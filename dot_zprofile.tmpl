@@ -1,0 +1,26 @@
+# Login-shell PATH for GUI apps: `shell-env` (Freelens, VS Code) parses POSIX `env` from the
+# login shell, which nu cannot produce, so zsh stays the login shell and renders path-dirs too.
+
+eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+export HOMEBREW_NO_ANALYTICS=1
+
+# Same order as env.nu's `path add` calls, which also prepend — so the
+# resulting precedence matches nu's.
+#
+# Skips entries already present: this file is re-read by every nested login
+# shell (and some tools re-exec one), which would otherwise stack duplicates
+# on each pass.
+path_prepend() {
+  [ -d "$1" ] || return 0
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) PATH="$1:$PATH" ;;
+  esac
+}
+
+{{- range splitList "\n" (trim (includeTemplate "path-dirs" .)) }}
+path_prepend "{{ . | replace "~" "$HOME" }}"
+{{- end }}
+
+unset -f path_prepend
+export PATH

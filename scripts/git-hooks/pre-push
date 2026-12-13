@@ -1,0 +1,3 @@
+#!/bin/sh
+# Linked by `make hooks`; scans every commit and blocks where chezmoi data is unreadable.
+exec "$(command -v nu || echo /opt/homebrew/bin/nu)" "$(git rev-parse --show-toplevel)/scripts/leak-check.nu"

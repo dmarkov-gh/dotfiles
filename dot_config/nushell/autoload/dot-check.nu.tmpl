@@ -1,0 +1,106 @@
+# Manual health check for the dotfiles repo: drift ($HOME edited directly),
+# pending source changes, root-owned files and the repo's own git state.
+# Renders scripts/dotfiles-status-json.nu, the same probe the menubar uses.
+#
+# Kept manual on purpose: a startup check taxes every new window, and an
+# indicator that's green 99% of the time stops being noticed when it turns red.
+
+const DOTFILES = "{{ .chezmoi.sourceDir }}"
+
+def dot-check [] {
+    let repo = $DOTFILES
+    let st = (^$nu.current-exe ($repo | path join "scripts/dotfiles-status-json.nu") | from json)
+
+    mut ok = true
+
+    if not $st.probes_ok {
+        print $"(ansi red)⚠(ansi reset) some checks failed to run:"
+        for probe in [$st.drift $st.pending $st.git $st.root_files] {
+            if $probe.ok == false { print $"  ($probe.error? | default 'unknown error')" }
+        }
+        $ok = false
+    }
+
+    if ($st.drift.files | length) > 0 {
+        print $"(ansi yellow)drift(ansi reset): ($st.drift.files | length) file\(s) edited in \$HOME — run `make re-add`"
+        for f in $st.drift.files {
+            print $"  ($f.path)(if $f.note != null { $'  \(($f.note)\)' } else { '' })"
+        }
+        $ok = false
+    }
+
+    if ($st.pending.entries | length) > 0 {
+        print $"(ansi yellow)pending(ansi reset): ($st.pending.entries | length) source change\(s) not applied — run `make apply`"
+        $st.pending.entries | each { |l| print $"  ($l)" }
+        $ok = false
+    }
+
+    if ($st.root_files.differing | length) > 0 {
+        print $"(ansi yellow)root(ansi reset): ($st.root_files.differing | length) root-owned file\(s) differ from the repo — run `make restore`"
+        $st.root_files.differing | each { |f| print $"  ($f.target)" }
+        $ok = false
+    }
+
+    if $st.git.ok and $st.git.dirty > 0 {
+        print $"(ansi yellow)git(ansi reset): ($st.git.dirty) uncommitted change\(s) in repo"
+        $ok = false
+    }
+
+    if $st.git.ok and $st.git.ahead > 0 {
+        print $"(ansi yellow)git(ansi reset): ($st.git.ahead) commit\(s) ahead of origin — `git push`"
+        $ok = false
+    }
+
+    if $ok {
+        print $"(ansi green)✓(ansi reset) dotfiles clean: no drift, no pending changes, repo in sync"
+    }
+}
+
+# Interactive claude session in the dotfiles repo, launched from anywhere.
+# `cd` in a non-`--env` def is block-scoped, so the caller's PWD survives.
+def --wrapped dot-ask [...args: string] {
+    let repo = $DOTFILES
+    if not ($repo | path exists) {
+        print $"(ansi red)error(ansi reset): ($repo) not found"
+        return
+    }
+    cd $repo
+    claude ...$args
+}
+
+# Diff viewer for everything dot-check reports, all of it through delta.
+#
+#   dot-diff            # everything that differs
+#   dot-diff drift      # $HOME → source (what re-add would take)
+#   dot-diff pending    # source → $HOME (what apply would write)
+#   dot-diff root       # repo → /etc/hosts et al (needs sudo to fix)
+def dot-diff [
+    what: string@_dot-diff-what = "all"
+] {
+    let repo = $DOTFILES
+    # --paging=never: delta spawning less would swallow the later sections.
+    let pager = { delta --paging=never }
+
+    if $what in ["all", "drift"] {
+        let out = (do { chezmoi diff --reverse --no-pager } | complete | get stdout)
+        if ($out | str trim | is-not-empty) {
+            print $"(ansi cyan)── drift: $HOME → source(ansi reset)"
+            $out | do $pager
+        }
+    }
+
+    if $what in ["all", "pending"] {
+        let out = (do { chezmoi diff --no-pager } | complete | get stdout)
+        if ($out | str trim | is-not-empty) {
+            print $"(ansi cyan)── pending: source → $HOME(ansi reset)"
+            $out | do $pager
+        }
+    }
+
+    if $what in ["all", "root"] {
+        let out = (do { ^$nu.current-exe ($repo | path join "scripts/root-files.nu") diff } | complete | get stdout)
+        if ($out | str trim | is-not-empty) { $out | do $pager }
+    }
+}
+
+def _dot-diff-what [] { ["all", "drift", "pending", "root"] }

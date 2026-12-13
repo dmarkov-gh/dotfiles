@@ -1,0 +1,13 @@
+{{- if index . "dockUrl" -}}
+{
+  "controls": [
+    {
+      "id": "web",
+      "title": "Web",
+      "type": "browser",
+      "url": {{ index . "dockUrl" | toJson }},
+      "chrome": false
+    }
+  ]
+}
+{{ end -}}

@@ -1,0 +1,11 @@
+{{- /* JSON map of /etc/resolver/<domain> → contents; the first line marks files the apply script may delete. */ -}}
+{{- $files := dict }}
+{{- range (index . "dnsResolvers" | default list) }}
+{{-   $ns := .nameservers }}
+{{-   range .domains }}
+{{-     $body := printf "# managed by dotfiles\ndomain %s\nsearch %s\n" . . }}
+{{-     range $ns }}{{ $body = printf "%snameserver %s\n" $body . }}{{ end }}
+{{-     $_ := set $files (printf "/etc/resolver/%s" .) $body }}
+{{-   end }}
+{{- end }}
+{{- $files | toJson }}

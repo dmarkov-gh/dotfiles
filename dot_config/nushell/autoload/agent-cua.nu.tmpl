@@ -1,0 +1,24 @@
+# `--cua` opts one run into cmux's computer-use MCP, off by default in env.nu.
+
+def run-with-cua [cmd: string, args: list<string>] {
+    let rest = ($args | where $it != "--cua")
+    if ($rest | length) == ($args | length) { run-external $cmd ...$rest; return }
+    with-env { CMUX_COMPUTER_USE_MCP_DISABLED: "0" } { run-external $cmd ...$rest }
+}
+
+const CLAUDE_WORK_DIRS = {{ index . "claudeWorkDirs" | default list | toJson }}
+
+# Work account (~/.claude-work) inside claudeWorkDirs; --account-work/--account-personal override.
+# Personal unsets CLAUDE_CONFIG_DIR rather than pointing it at ~/.claude, which may key a separate login.
+def --wrapped claude [...args: string] {
+    let work = if "--account-work" in $args { true } else if "--account-personal" in $args { false } else {
+        $CLAUDE_WORK_DIRS | any {|d| $"($env.PWD)/" | str starts-with $"($d | path expand --no-symlink | str trim --right --char '/')/" }
+    }
+    let rest = ($args | where $it not-in ["--account-work" "--account-personal"])
+    if $work {
+        with-env { CLAUDE_CONFIG_DIR: ($env.HOME | path join ".claude-work") } { run-with-cua claude $rest }
+    } else {
+        hide-env -i CLAUDE_CONFIG_DIR
+        run-with-cua claude $rest
+    }
+}

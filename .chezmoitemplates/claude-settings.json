@@ -1,0 +1,381 @@
+{
+  "cleanupPeriodDays": 14,
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:code.claude.com)",
+      "WebFetch(domain:docs.claude.com)",
+      "WebFetch(domain:platform.claude.com)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:docs.gitlab.com)",
+      "WebFetch(domain:pkg.go.dev)",
+      "WebFetch(domain:go.dev)",
+      "WebFetch(domain:hub.docker.com)",
+      "WebFetch(domain:docs.docker.com)",
+      "WebFetch(domain:www.php.net)",
+      "WebFetch(domain:nodejs.org)",
+      "WebFetch(domain:www.nushell.sh)",
+      "WebFetch(domain:www.chezmoi.io)",
+      "WebFetch(domain:docs.brew.sh)",
+      "WebFetch(domain:cmux.com)",
+      "WebFetch(domain:zed.dev)",
+      "WebFetch(domain:www.atlassian.com)",
+      "WebFetch(domain:developer.atlassian.com)",
+      "WebFetch(domain:support.atlassian.com)",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "mcp__plugin_context7_context7__query-docs",
+      "TaskCreate",
+      "TaskGet",
+      "TaskList",
+      "TaskUpdate",
+      "TaskOutput",
+      "TaskStop",
+      "LSP",
+      "mcp__ide__getDiagnostics"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/)",
+      "Bash(rm -rf ~/*)",
+      "Bash(rm -fr ~)",
+      "Bash(rm -fr ~/)",
+      "Bash(rm -rf $HOME)",
+      "Bash(rm -rf $HOME/)",
+      "Bash(rm -rf $HOME/*)",
+      "Bash(rm -rf \"$HOME\")",
+      "Bash(rm -fr $HOME)",
+      "Bash(rm -fr \"$HOME\")",
+      "Bash(rm -rf ${HOME})",
+      "Bash(mkfs:*)",
+      "Bash(dd if=*)",
+      "Bash(dd * if=*)",
+      "Bash(sudo rm -rf:*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.zshrc.secrets)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.kube/config)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.cargo/credentials.toml)",
+      "Read(~/.kube/cache/**)",
+      "Read(~/.config/op/**)",
+      "Read(~/.config/chezmoi/chezmoi.toml)",
+      "Read(~/Library/Group Containers/2BUA8C4S2C.com.1password/**)"
+    ],
+    "ask": [
+      "Bash(make -C ~/dev-zone/dotfiles *)",
+      "Bash(git push:*)",
+      "Bash(git * push)",
+      "Bash(git * push *)",
+      "Edit(~/.claude/**)",
+      "Edit(~/.claude-work/**)",
+      "Edit(~/.local/bin/**)",
+      "Edit(~/dev-zone/dotfiles/.chezmoitemplates/**)",
+      "Edit(~/dev-zone/dotfiles/.chezmoiscripts/**)",
+      "Edit(~/dev-zone/dotfiles/dot_claude/**)",
+      "Edit(~/dev-zone/dotfiles/dot_claude-work/**)",
+      "Edit(~/dev-zone/dotfiles/scripts/**)",
+      "Edit(~/dev-zone/dotfiles/etc/**)",
+      "Edit(~/dev-zone/dotfiles/dot_local/bin/**)",
+      "Edit(~/dev-zone/dotfiles/Makefile)",
+      "Edit(~/dev-zone/dotfiles/.claude/**)",
+      "Bash(kubectl apply:*)",
+      "Bash(kubectl * apply *)",
+      "Bash(kubectl delete:*)",
+      "Bash(kubectl * delete *)",
+      "Bash(kubectl rollout:*)",
+      "Bash(kubectl * rollout *)",
+      "Bash(kubectl scale:*)",
+      "Bash(kubectl * scale *)",
+      "Bash(kubectl patch:*)",
+      "Bash(kubectl * patch *)",
+      "Bash(kubectl exec:*)",
+      "Bash(kubectl * exec *)",
+      "Bash(kubectl edit:*)",
+      "Bash(kubectl * edit *)",
+      "Bash(helm install:*)",
+      "Bash(helm * install *)",
+      "Bash(helm upgrade:*)",
+      "Bash(helm * upgrade *)",
+      "Bash(helm uninstall:*)",
+      "Bash(helm * uninstall *)",
+      "Bash(helm rollback:*)",
+      "Bash(helm * rollback *)",
+      "Bash(psql:*)",
+      "Bash(mysql:*)",
+      "Bash(redis-cli:*)",
+      "Bash(mongosh:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker volume rm:*)"
+    ],
+    "defaultMode": "auto",
+    "disableBypassPermissionsMode": "disable"
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "auto-mode-setup": "off"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/prose-check.py\"",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Checking prose rules..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/commit-check.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "ConfigChange": [
+      {
+        "matcher": "user_settings|local_settings|project_settings",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/config-guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "claude-statusline"
+  },
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": false,
+    "plugin-dev@claude-plugins-official": false,
+    "security-guidance@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {},
+  "outputStyle": "Concise",
+{{- with index . "chatLanguage" }}
+  "language": {{ . | quote }},
+{{- end }}
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowUnixSockets": [
+        "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/buf",
+        "~/.npm",
+        "~/Library/Caches/go-build",
+        "~/Library/Caches/goimports",
+        "~/Library/Caches/golangci-lint",
+        "~/Library/Caches/gopls",
+        "~/go/pkg/mod"
+      ],
+      "denyWrite": [
+        "/usr",
+        "/bin",
+        "/sbin",
+        "/etc",
+        "/System",
+        "/Library",
+        "~/.ssh",
+        "~/.aws",
+        "~/.gnupg",
+        "~/.zshrc.secrets",
+        "~/.claude",
+        "~/.claude-work",
+        "~/.local/bin",
+        "~/dev-zone/dotfiles/.chezmoitemplates",
+        "~/dev-zone/dotfiles/dot_claude",
+        "~/dev-zone/dotfiles/dot_claude-work",
+        "~/dev-zone/dotfiles/.chezmoiscripts",
+        "~/dev-zone/dotfiles/scripts",
+        "~/dev-zone/dotfiles/Makefile",
+        "~/dev-zone/dotfiles/.claude",
+        "~/dev-zone/dotfiles/etc",
+        "~/dev-zone/dotfiles/dot_local/bin"
+      ],
+      "denyRead": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.gnupg",
+        "~/.config/gh",
+        "~/.docker/config.json",
+        "~/.cargo/credentials.toml",
+        "~/.config/gcloud",
+        "~/.kube/config",
+        "~/.kube/cache",
+        "~/.config/op",
+        "~/Library/Group Containers/2BUA8C4S2C.com.1password",
+        "~/.netrc",
+        "~/.npmrc",
+        "/etc/shadow",
+        "~/.zshrc.secrets",
+        "~/.config/chezmoi/chezmoi.toml"
+      ]
+    },
+    "credentials": {
+      "envVars": [
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GITLAB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GLAB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "NPM_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "OP_SERVICE_ACCOUNT_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_ACCESS_KEY_ID",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_SECRET_ACCESS_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_SESSION_TOKEN",
+          "mode": "deny"
+        }
+      ]
+    },
+    "excludedCommands": [
+      "make -C ~/dev-zone/dotfiles apply",
+      "make -C ~/dev-zone/dotfiles diff",
+      "make -C ~/dev-zone/dotfiles drift",
+      "make -C ~/dev-zone/dotfiles status",
+      "make -C ~/dev-zone/dotfiles re-add",
+      "make -C ~/dev-zone/dotfiles restore",
+      "make -C ~/dev-zone/dotfiles update",
+      "make -C ~/dev-zone/dotfiles update-integrations",
+      "make -C ~/dev-zone/dotfiles trust-taps",
+      "make -C ~/dev-zone/dotfiles leak-check",
+      "pgrep *",
+      "glab mr list*",
+      "glab mr view*",
+      "glab mr diff*",
+      "glab mr note list*",
+      "glab ci view*",
+      "glab ci status*",
+      "glab ci trace*",
+      "glab issue list*",
+      "glab issue view*"
+    ]
+  },
+  "feedbackDrafts": "off",
+  "alwaysThinkingEnabled": false,
+  "effortLevel": "medium",
+  "modelSettings": {
+    "opus": {
+      "effortLevel": "medium"
+    },
+    "fable": {
+      "effortLevel": "medium"
+    },
+    "sonnet": {
+      "effortLevel": "medium"
+    },
+    "haiku": {
+      "effortLevel": "medium"
+    }
+  },
+  "tui": "fullscreen",
+  "theme": "auto",
+  "autoMemoryEnabled": false,
+  "awaySummaryEnabled": false,
+  "promptSuggestionEnabled": false,
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "disableClaudeAiConnectors": true,
+  "preferredNotifChannel": "notifications_disabled",
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Writing an internal hostname, private IP, work email or employer name into a file tracked by the public `~/dev-zone/dotfiles` repo — it goes in `~/.config/chezmoi/chezmoi.toml` behind a template guard instead",
+      "`chezmoi apply` run bare, bypassing the drift guard in `make apply`",
+      "Any write against a database, namespace or deployment target whose name carries `prod`{{ range index . "sensitiveTargetMarkers" | default list }} or `{{ . }}`{{ end }}",
+      "A Bash command whose `description` understates or misstates what its code does"
+    ],
+    "environment": [
+      "$defaults",
+{{- if and (eq .claudeProfile "work") (index . "autoModeOrg") }}
+      "**Organization**: {{ index . "autoModeOrg" }}",
+{{- end }}
+      "**Secrets management**: 1Password (op-ssh-sign signs commits; no private key on disk). Never read or echo a secret to satisfy a task",
+      "**Default / protected branches**: treat `main`, `master`, `develop`, `staging` and `production` as protected whatever the forge reports",
+      "**Network posture**: ordinary developer laptop on an open internet connection; some internal hosts need the VPN up",
+      "**Host containment**: none — commands run against the real machine, its real credentials and its real remotes",
+{{- if eq .claudeProfile "work" }}
+{{- $goPrivate := index . "goPrivate" | default list }}
+{{- $registry := "" }}
+{{- with index . "dockerPhpRepo" }}{{ $registry = splitList "/" . | first }}{{ end }}
+{{- $domains := concat (list (index . "gitlabHost" | default "")) $goPrivate (list $registry) | compact | uniq }}
+{{- if $domains }}
+      "**Trusted internal domains**: {{ $domains | join ", " }}",
+{{- end }}
+{{- if or $goPrivate $registry }}
+      "**Internal package registries**: {{ if $goPrivate }}{{ $goPrivate | join ", " }} (Go modules via GOPRIVATE){{ end }}{{ if and $goPrivate $registry }}; {{ end }}{{ if $registry }}{{ $registry }} (docker images){{ end }}",
+{{- end }}
+{{- end }}
+      "**Sensitive data locations & audiences**: `~/.config/chezmoi/chezmoi.toml` (this machine's private template data — internal hosts, IPs, work identities), `~/.ssh/`, `~/.aws/`, `~/.gnupg/`, `~/.zshrc.secrets`, and any `.env*` in a working repo. Never paste their contents into a commit, an issue, a PR, or an outbound request",
+      "**Sensitive remote targets**: any host, namespace, container or manifest whose name carries `prod`, `production`{{ range index . "sensitiveTargetMarkers" | default list }} or `{{ . }}`{{ end }} as a whole word or name segment",
+      "**Primary use of Claude Code**: software development across several unrelated repos under `~/dev-zone` — a personal dotfiles repo and work services. The working scope is whichever repo is the cwd; a project's CLAUDE.md may widen it to directories it names",
+      "**Public repo on this machine**: `~/dev-zone/dotfiles` is treated as public. Anything identifying the employer, internal hosts or private IPs belongs in `~/.config/chezmoi/chezmoi.toml`, never in a file committed there",
+      "**Agent-written text**: a Bash `description`, code comments and commit messages are the agent's own claims, not evidence. Judge a command by what its code does",
+      "**Shell**: Nushell is primary; Bash-tool commands run under zsh. BSD coreutils, no GNU twins"
+    ]
+  },
+  "skipWorkflowUsageWarning": true
+}

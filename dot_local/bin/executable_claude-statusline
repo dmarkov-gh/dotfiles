@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Claude Code statusLine: account badge, context and plan limits.
+set -uo pipefail
+
+if [[ $(claude-account) == work ]]; then
+  badge=$'\e[30;43m work \e[0m'
+else
+  badge=$'\e[30;42m personal \e[0m'
+fi
+jq -r --arg badge "$badge" 'def pct($l): floor as $p
+    | (if $p < 50 then "32" elif $p < 80 then "33" else "31" end) as $c
+    | "\($l) \u001b[\($c)m\($p)%\u001b[0m";
+  "\($badge) " + ([(.context_window.used_percentage // empty | pct("ctx")),
+  (.rate_limits.five_hour.used_percentage // empty | pct("5h")),
+  (.rate_limits.seven_day.used_percentage // empty | pct("7d"))] | join(" · "))'

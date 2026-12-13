@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Managed settings outrank every user/project settings.json, so a repo cannot
+# switch the sandbox off; the path is root-owned, hence sudo like /etc/hosts.
+# settings-hash: {{ include "etc/claude-managed-settings.json" | sha256sum }}
+
+set -euo pipefail
+
+DST_DIR="/Library/Application Support/ClaudeCode"
+DST="$DST_DIR/managed-settings.json"
+SRC="$(mktemp -t claude-managed-settings)"
+trap 'rm -f "$SRC"' EXIT
+cat >"$SRC" <<'JSON_EOF'
+{{ include "etc/claude-managed-settings.json" -}}
+JSON_EOF
+
+[ -f "$DST" ] && cmp -s "$SRC" "$DST" && exit 0
+
+echo "$DST differs from the repo copy:"
+[ -f "$DST" ] && { diff -u "$DST" "$SRC" || true; }
+
+# A declined password must not fail the apply chain.
+if ! sudo -p "sudo password to update Claude managed settings (^C to skip): " \
+        install -d -m 755 -o root -g wheel "$DST_DIR" \
+   || ! sudo install -m 644 -o root -g wheel "$SRC" "$DST"; then
+    echo "WARNING: $DST left unchanged. Run 'make restore' to retry (apply records this script as done)." >&2
+    exit 0
+fi
+echo "$DST updated."

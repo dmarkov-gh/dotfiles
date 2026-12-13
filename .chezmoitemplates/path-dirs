@@ -1,0 +1,9 @@
+{{- /* PATH entries for env.nu.tmpl and .zprofile.tmpl, highest precedence last.
+       rustup is keg-only, so its cargo/rustc shims are not in /opt/homebrew/bin. */ -}}
+/opt/homebrew/bin
+/opt/homebrew/sbin
+~/.local/bin
+~/go/bin
+/opt/homebrew/opt/rustup/bin
+~/.cargo/bin
+~/.orbstack/bin

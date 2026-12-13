@@ -1,0 +1,6 @@
+# Paths are relative to $HOME. Same whitelist as dot_claude/.chezmoiignore.
+.claude-work/*
+!.claude-work/CLAUDE.md
+!.claude-work/settings.json
+!.claude-work/agents
+!.claude-work/hooks

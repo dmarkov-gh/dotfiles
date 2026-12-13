@@ -1,0 +1,5 @@
+.DS_Store
+Brewfile
+Brewfile.lock.json
+Brewfile.tmp
+.claude/settings.local.json

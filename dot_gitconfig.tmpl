@@ -1,0 +1,122 @@
+{{/* Identity and internal hosts come from chezmoi data (docs/bootstrap.md lists the keys);
+   a missing key omits its section. gitSigningKey is the ssh PUBLIC key — a GPG
+   fingerprint is not rejected here, commits just fail later.
+*/ -}}
+{{- if or (index . "gitName") (index . "gitEmail") (index . "gitSigningKey") -}}
+[user]
+{{- if index . "gitName" }}
+	name = {{ index . "gitName" }}
+{{- end }}
+{{- if index . "gitEmail" }}
+	email = {{ index . "gitEmail" }}
+{{- end }}
+{{- if index . "gitSigningKey" }}
+	signingkey = {{ index . "gitSigningKey" }}
+{{- end }}
+{{ end }}
+
+[alias]
+	co = checkout
+	ci = commit
+	st = status
+	br = branch
+
+	branch-name = "!git rev-parse --abbrev-ref HEAD"
+	bn = branch-name
+
+	hist = log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
+
+	type = cat-file -t
+	dump = cat-file -p
+
+	# Recreate a topic branch from the remote default branch, deleting it on origin first.
+	recreate = "!f() { [ -n \"$1\" ] || { echo 'usage: git recreate <branch>' >&2; exit 1; }; base=$(git symbolic-ref --short refs/remotes/origin/HEAD | sed 's#^origin/##'); git checkout \"$base\" && git branch -D \"$1\" && git push origin :\"$1\"; git checkout -b \"$1\" && git push -u origin \"$1\"; }; f"
+
+[core]
+	autocrlf = input
+	safecrlf = true
+	quotepath = off
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	line-numbers = true
+	side-by-side = true
+	# Same theme name as dot_config/bat/config.
+	syntax-theme = Catppuccin Mocha
+
+[init]
+	templatedir = ~/.git-templates
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[commit]
+	# Off without a key: otherwise every commit fails on a machine not yet set up.
+	gpgsign = {{ if index . "gitSigningKey" }}true{{ else }}false{{ end }}
+	verbose = true
+
+[rerere]
+	enabled = true
+
+[merge]
+	conflictstyle = zdiff3
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+
+{{- if index . "gitSigningKey" }}
+
+# SSH signing via 1Password's agent, no key on disk. The forge needs the key
+# uploaded a SECOND time as a *signing* key, or commits show "Unverified".
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	# Ships inside the app bundle; path is stable across 1Password updates.
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+	# Verification only; without it --show-signature says "No signature" on
+	# commits git itself just signed.
+	allowedSignersFile = ~/.config/git/allowed_signers
+{{- end }}
+
+{{- if index . "gitlabHost" }}
+[url "ssh://git@{{ .gitlabHost }}/"]
+	insteadOf = https://{{ .gitlabHost }}/
+{{- end }}
+
+{{- if index . "gitAccounts" }}
+
+# Array order is load-bearing: a tree nested inside an earlier account's `dir`
+# matches both includes, and git takes the last value.
+{{- range (index . "gitAccounts") }}
+[includeIf "gitdir:{{ .dir | trimSuffix "/" }}/"]
+	path = ~/.gitconfig-{{ .name }}
+{{- end }}
+{{- end }}
+
+{{- if index . "gitlabHost" }}
+
+# GitLab behaviour, scoped by remote URL rather than by path (needs git 2.36+).
+# Four patterns, all required: a clone may store any of the three URL forms,
+# and the scp-style one needs `:*` for root repos plus `:*/**` for subgroups.
+[includeIf "hasconfig:remote.*.url:ssh://git@{{ .gitlabHost }}/**"]
+	path = ~/.gitconfig-gitlab
+[includeIf "hasconfig:remote.*.url:https://{{ .gitlabHost }}/**"]
+	path = ~/.gitconfig-gitlab
+[includeIf "hasconfig:remote.*.url:git@{{ .gitlabHost }}:*"]
+	path = ~/.gitconfig-gitlab
+[includeIf "hasconfig:remote.*.url:git@{{ .gitlabHost }}:*/**"]
+	path = ~/.gitconfig-gitlab
+{{- end }}

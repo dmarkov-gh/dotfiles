@@ -1,0 +1,28 @@
+{{- /* One ~/.gitconfig-<name> per gitAccounts entry; the caller passes `want`. */ -}}
+{{- range (index . "accounts") }}
+{{- if eq .name $.want -}}
+[user]
+	email = {{ .email }}
+{{- if index . "userName" }}
+	name = {{ .userName }}
+{{- end }}
+{{- with index . "signingKey" }}
+	signingkey = {{ . }}
+{{- end }}
+{{- if index . "signingKey" }}
+
+[commit]
+	gpgsign = true
+
+# Set even when it matches ~/.gitconfig: a key whose format disagrees with an
+# inherited gpg.format fails at commit time, not at apply.
+[gpg]
+	format = {{ index . "signFormat" | default "ssh" }}
+{{- else }}
+
+# No key of its own: never sign with the global (personal) one.
+[commit]
+	gpgsign = false
+{{- end }}
+{{- end }}
+{{- end }}

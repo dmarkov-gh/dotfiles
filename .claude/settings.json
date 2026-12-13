@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": ["Edit(~/.local/state/dotfiles-audit/decisions.json)"],
+    "ask": ["Bash(make:*)"]
+  },
+  "enabledPlugins": {
+    "claude-md-management@claude-plugins-official": true,
+    "plugin-dev@claude-plugins-official": true
+  }
+}

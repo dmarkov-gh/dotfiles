@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Per-domain DNS servers in root-owned /etc/resolver; only files carrying the marker are deleted.
+# resolver-hash: {{ includeTemplate "etc/resolver.tmpl" . | sha256sum }}
+
+set -euo pipefail
+
+DIR="/etc/resolver"
+MARKER="# managed by dotfiles"
+SRC="$(mktemp -d -t etc-resolver)"
+trap 'rm -rf "$SRC"' EXIT
+{{ range $path, $body := includeTemplate "etc/resolver.tmpl" . | fromJson }}
+cat >"$SRC/{{ base $path }}" <<'RESOLVER_EOF'
+{{ $body }}RESOLVER_EOF
+{{- end }}
+
+changed=()
+for src in "$SRC"/*; do
+    [ -e "$src" ] || continue
+    cmp -s "$src" "$DIR/$(basename "$src")" || changed+=("$src")
+done
+
+stale=()
+for dst in "$DIR"/*; do
+    [ -f "$dst" ] && [ ! -e "$SRC/$(basename "$dst")" ] || continue
+    if [ "$(head -n 1 "$dst")" = "$MARKER" ]; then stale+=("$dst"); fi
+done
+
+# Guarded: bash 3.2 under `set -u` fails on expanding an empty array.
+[ ${#changed[@]} -eq 0 ] && [ ${#stale[@]} -eq 0 ] && exit 0
+
+echo "/etc/resolver differs from chezmoi data:"
+if [ ${#changed[@]} -gt 0 ]; then
+    for src in "${changed[@]}"; do
+        diff -u "$DIR/$(basename "$src")" "$src" 2>/dev/null || [ -f "$DIR/$(basename "$src")" ] || echo "new: $DIR/$(basename "$src")"
+    done
+fi
+if [ ${#stale[@]} -gt 0 ]; then
+    for dst in "${stale[@]}"; do echo "remove: $dst"; done
+fi
+
+# A declined password must not fail the apply chain.
+skip() {
+    echo "WARNING: /etc/resolver left unchanged. Run 'make restore' to retry (apply records this script as done)." >&2
+    exit 0
+}
+sudo -p "sudo password to update /etc/resolver (^C to skip): " \
+    install -d -m 755 -o root -g wheel "$DIR" || skip
+if [ ${#changed[@]} -gt 0 ]; then
+    for src in "${changed[@]}"; do
+        sudo install -m 644 -o root -g wheel "$src" "$DIR/$(basename "$src")" || skip
+    done
+fi
+if [ ${#stale[@]} -gt 0 ]; then
+    sudo rm -f "${stale[@]}" || skip
+fi
+
+sudo dscacheutil -flushcache 2>/dev/null || true
+sudo killall -HUP mDNSResponder 2>/dev/null || true
+echo "/etc/resolver updated."

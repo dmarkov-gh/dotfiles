@@ -1,0 +1,2 @@
+# Deliberately empty: zsh is only the login shell (PATH for GUI apps lives in ~/.zprofile)
+# and a fallback prompt when nu's config is broken. Don't mirror nushell's setup here.
