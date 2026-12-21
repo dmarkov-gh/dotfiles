@@ -96,8 +96,8 @@ finish a task, and don't fall back to hand-rolling what a present tool does.
   driving the `protoc-gen-*` plugins in `Brewfile.tmpl`), `lint`, `format` and
   `breaking`. A server without reflection needs `--schema <dir-or-image>`.
 - **HTTP: `curl`** — no `httpie`/`xh`/`wget`. Bruno (cask) is the GUI.
-- **No `psql`/`mysql`/`redis-cli`** — reach a database through its container or
-  TablePlus.
+- **No `mysql`/`redis-cli`** — reach those through the container or TablePlus.
+  `psql`/`pg_dump` come from keg-only `libpq`.
 - **No GNU coreutils** — `sed`, `date` and `awk` are BSD, with no `g`-prefixed
   twins. BSD `sed -i` requires an argument: `sed -i ''`.
 - **`fd`/`rg` over `find`/`grep`**, and no `tree` (`lt` is `eza --tree`).
