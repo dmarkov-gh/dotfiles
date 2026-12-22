@@ -39,7 +39,6 @@
       "TaskGet",
       "TaskList",
       "TaskUpdate",
-      "TaskOutput",
       "TaskStop",
       "LSP",
       "mcp__ide__getDiagnostics"
@@ -313,9 +312,7 @@
       "glab issue view*"
     ]
   },
-  "feedbackDrafts": "off",
   "alwaysThinkingEnabled": false,
-  "effortLevel": "medium",
   "modelSettings": {
     "opus": {
       "effortLevel": "medium"
@@ -339,7 +336,6 @@
   "syncClaudeAiPlugins": false,
   "disableClaudeAiConnectors": true,
   "preferredNotifChannel": "notifications_disabled",
-  "skipAutoPermissionPrompt": true,
   "autoMode": {
     "soft_deny": [
       "$defaults",
