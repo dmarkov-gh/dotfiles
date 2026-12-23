@@ -10,7 +10,9 @@ Areas:
 - `security`: an advisory whose range covers the installed version; a permission, sandbox path, MCP server or plugin
   that grants more than its use needs; a private value in a tracked file; drift in a security-relevant file.
 - `packages`: a retired package, or a major bump that breaks config kept here.
-- `docs`: a statement in `CLAUDE.md`, `.claude/rules/`, `docs/` or `README.md` that the code contradicts.
+- `docs`: a statement in `CLAUDE.md`, `.claude/`, `dot_claude/CLAUDE.md`, `docs/` or `README.md` that the code
+  contradicts; two instructions there that contradict each other; emphasis or step-by-step scaffolding written for
+  older models that current ones over-apply. A rule with a stated reason stays.
 
 Rules:
 

@@ -140,7 +140,18 @@ def _fingerprint [facts: record]: nothing -> string {
     $facts | update changelog? { |f| $f.changelog?.latest? } | to json --raw | hash sha256
 }
 
-def _ask [facts: record, previous: list<any>, full: bool]: nothing -> list<any> {
+# The id carries the model, so muting it after a run holds until the next model.
+def _doctor [model: any]: nothing -> list<any> {
+    if $model == null { return [] }
+    [{
+        id: $"prompt-audit-($model | str replace -a '.' '-')", area: docs, severity: low
+        title: $"Run the prompt audit for ($model)", file: "CLAUDE.md:1"
+        evidence: $"the audit ran on ($model), and no prompt audit is recorded for it"
+        source: "scripts/audit.nu", action: "Run `/doctor prompt-audit` in a session here, then mute this finding"
+    }]
+}
+
+def _ask [facts: record, previous: list<any>, full: bool]: nothing -> record {
     let prompt = ([
         (open --raw ($REPO | path join "scripts/audit-prompt.md"))
         $"Mode: (if $full { 'full' } else { 'changes' })"
@@ -162,7 +173,11 @@ def _ask [facts: record, previous: list<any>, full: bool]: nothing -> list<any> 
         let why = ([$out.result? $r.stderr $r.stdout] | compact --empty | append "no output" | first | into string)
         error make { msg: $"claude exited ($r.exit_code): ($why | str substring 0..300)" }
     }
-    $out.structured_output.findings
+    let models = ($out.modelUsage? | default {} | columns | where { |m| $m starts-with "claude-opus-" } | sort)
+    {
+        findings: $out.structured_output.findings
+        model: (if ($models | is-empty) { null } else { $models | last | str replace -r '\[.*$' '' })
+    }
 }
 
 # Findings with no decision standing: `mute` is for good, `later` until a date, `fixed` until the next audit.
@@ -201,11 +216,13 @@ def "main run" [--force]: nothing -> nothing {
         return
     }
 
-    let findings = try { _ask $r.facts ($old.findings? | default []) $full } catch { |e|
+    let previous = ($old.findings? | default [] | where { |f| not ($f.id starts-with "prompt-audit-") })
+    let answer = try { _ask $r.facts $previous $full } catch { |e|
         $old | merge { attempt_at: $now, error: $e.msg } | _save report.json
         print -e $e.msg
         exit 1
     }
+    let findings = ($answer.findings ++ (_doctor $answer.model))
     {
         attempt_at: $now, checked_at: $now, audited_at: $now
         full_at: (if $full { $now } else { $old.full_at? })
