@@ -38,16 +38,17 @@ user to run them with `!`.
 Agents cannot write the sandbox's `denyWrite` paths from Bash: the Claude
 config sources, `.chezmoitemplates`, `.chezmoiscripts`, `scripts/`,
 `etc/`, `dot_local/bin/`, `Makefile` and `.claude/`, plus their deployed
-copies (`~/.claude`, `~/.claude-work`, `~/.local/bin`). Edits there are the user's, made outside a session;
-the Edit tool, which the sandbox does not cover, prompts for them via `permissions.ask`.
+copies (`~/.claude`, `~/.claude-work`, `~/.local/bin`). Change the sources only with the Edit tool,
+which the sandbox does not cover and which prompts the user via `permissions.ask`.
 The `chezmoi.toml` data file is unreadable from Bash too, so `chezmoi
 execute-template` and `chezmoi diff` only run through the `make` targets.
 
 ## Commands
 
-`make` lists the everyday targets; the rest are internal steps of `make update`.
-Validate by running `make apply` and using the resulting shell; `bash scripts/ci-check.sh`
-(also the GitHub CI) renders the repo with no `[data]` and lints it, and runs in the sandbox.
+`make` lists the everyday targets; the rest are mostly internal steps of `apply` and `update`.
+After changing files, run `bash scripts/ci-check.sh` before finishing: it (also the GitHub CI)
+renders the repo with no `[data]` and lints it, and runs in the sandbox. Full validation is
+`make apply` and using the resulting shell.
 **Never run bare `chezmoi apply`**: it bypasses the drift guard.
 
 `make apply` links `scripts/git-hooks/` into `.git/hooks`: `leak-check.nu` greps for every

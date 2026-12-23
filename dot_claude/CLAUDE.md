@@ -15,10 +15,11 @@
 
 **Do not modify code, files, or system state unless the user explicitly asks for a change.** Questions like "can we...", "is it possible...", "what would happen if...", "how does X work?", "why does..." are requests for **information**, not action.
 
-When in doubt:
-- Default to answering, explaining, or proposing — not editing.
-- If a change seems implied but unclear, ask first instead of acting.
-- Investigation (reading files, running read-only commands) is fine; mutation (Edit/Write/destructive Bash) requires explicit go-ahead.
+Once I ask for a change, carry out its reversible steps inside the repo without checking back. Ask first, unless I
+named that exact action, before:
+- deleting or overwriting work that git can't restore;
+- pushing, deploying, or sending anything outside this machine;
+- changing files or system state outside the current repo.
 
 Auto mode does not override this rule — it speeds up execution of *requested* work, not unsolicited changes.
 

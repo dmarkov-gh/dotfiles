@@ -8,7 +8,7 @@ paths:
 
 # Git hooks
 
-`dot_git-templates/hooks/prepare-commit-msg` prepends `[branch] ` to a commit
+`dot_git-templates/hooks/executable_prepare-commit-msg` prepends `[branch] ` to a commit
 subject, skipping `main master develop staging test` and merges. It reaches repos
 via `init.templatedir`, which copies at `git init`/`clone` time only — so editing
 the template leaves every existing repo on the old copy. `projects hooks` reports
