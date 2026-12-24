@@ -1,5 +1,6 @@
 ## Category: Taps
 
+tap "filnik/tap"
 tap "periphery-pro/tap"
 
 ## Category: Core CLI utilities
@@ -195,6 +196,8 @@ cask "orbstack"
 
 ## Category: Desktop automation & media
 
+# Menu bar fan control that starts the fans earlier
+cask "filnik/tap/fan-monitor"
 # Desktop automation in Lua
 # why: global option+space toggle for cmux — see dot_hammerspoon/init.lua
 cask "hammerspoon"
@@ -206,8 +209,6 @@ cask "karabiner-elements"
 # Switches the DAC sample rate to match Apple Music's current track
 # why: Apple Music auto sample-rate switching is iOS-only; macOS resamples
 cask "losslessswitcher"
-# System monitor for the menu bar
-cask "stats"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
 # Free and open-source OpenVPN client
